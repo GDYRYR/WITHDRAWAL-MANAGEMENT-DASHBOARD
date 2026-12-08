@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Withdrawal Management Dashboard</title>
+<style>
+:root{--navy:#14233b;--blue:#2457d6;--bg:#f3f6fb;--line:#e4e9f2;--muted:#68758b;--green:#16865b;--orange:#b96b13}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:#17243a}
+header{background:var(--navy);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#c4cee0;font-size:13px}
+nav{display:flex;gap:8px}button{border:0;border-radius:9px;padding:10px 15px;font-weight:650;cursor:pointer;background:#e8edf7;color:#1a2a45}
+button.primary{background:var(--blue);color:#fff}button.dark{background:#233754;color:white}button.danger{background:#fff0f0;color:#b42318}button.small{padding:7px 10px;font-size:12px}
+main{max-width:1280px;margin:28px auto;padding:0 22px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar h2{margin:0;font-size:23px}.toolbar input{max-width:300px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5deeb;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfcff);font:inherit;color:#18263d;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+input:hover,select:hover{border-color:#b7c5dc}
+input:focus,select:focus{outline:none;border-color:#5680f5;box-shadow:0 0 0 4px #2457d61a;background:#fff}
+input::placeholder{color:#9aa6b8}
+input[type=file]{padding:9px;background:#f8faff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat,.panel,.client{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #15274708}
+.stat{position:relative;overflow:hidden;min-height:142px;padding:19px 20px;border:1px solid #e2e8f1;border-radius:16px;box-shadow:0 7px 20px #1527470b;transition:transform .18s ease,box-shadow .18s ease}
+.stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--stat-accent,#2457d6)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 26px #15274714}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stat span{font-size:12px;color:var(--muted)}.stat-top>span:first-child{color:var(--stat-accent);font-size:13px;font-weight:850;line-height:1.4;text-transform:uppercase}
+.stat-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--stat-tint,#edf2ff);color:var(--stat-accent,#2457d6);font-size:18px;font-weight:800}
+.stat strong{display:block;font-size:30px;line-height:1;margin-top:15px;color:#17243a;letter-spacing:-.7px}
+.stat:nth-child(1){--stat-accent:#16865b;--stat-tint:#e9f8f1}
+.stat:nth-child(2){--stat-accent:#bd7412;--stat-tint:#fff5e8}
+.stat:nth-child(3){--stat-accent:#2457d6;--stat-tint:#edf2ff}
+.stat:nth-child(4){--stat-accent:#7a4acb;--stat-tint:#f3edff}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.client{position:relative;padding:0;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);border:1px solid #e1e8f3;border-radius:18px;box-shadow:0 8px 24px #17345c0b;transition:transform .2s ease,box-shadow .2s ease}.client:hover{transform:translateY(-3px);box-shadow:0 14px 32px #17345c17}
+.client-head{position:relative;display:flex;gap:14px;align-items:center;padding:20px 20px 17px;background:linear-gradient(115deg,#f5f8ff,#fff 70%);border-bottom:1px solid #edf0f6}.client-head:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#5680f5,#2457d6)}
+.avatar{width:58px;height:58px;border:3px solid #fff;border-radius:18px;background:linear-gradient(145deg,#eaf0ff,#dbe6ff);box-shadow:0 3px 12px #2457d622;display:grid;place-items:center;font-size:27px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}.country-column{width:90px;flex:none;text-align:center;color:#66758e;font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.country-column span{display:block;margin-top:4px;font-weight:800}.name{font-weight:800;font-size:17px;letter-spacing:-.25px;color:#17243a}.username{font-weight:650;color:#66758e;font-size:13px;margin-top:5px}.reference-line{margin-top:5px;color:#8490a3;font-size:11px;font-weight:650}.reference-line strong{color:#52617a;font-weight:750}.submitted-line{margin-top:5px;color:#52617a;font-size:11px;font-weight:800}.submitted-line strong{font-weight:900;color:#253653}
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.25px;text-transform:uppercase}.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.tag.status-progress{background:#fff5e8;color:#a45b08}.tag.status-hold{background:#f1f3f7;color:#58657a}.tag.status-review{background:#edf2ff;color:#2457d6}.tag.status-complete{background:#e9f8f1;color:#11754d}.tag.status-payment{background:#fff0f0;color:#b42318} .tag:not(:has(+ *)){ }
+.details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:16px 20px 4px}
+.detail{min-width:0;padding:11px 12px;border:2px solid #edf0f5;border-radius:11px;background:#fff}.detail label{display:block;color:#78869a;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;margin-bottom:6px}.detail div{font-size:12px;font-weight:750;line-height:1.45;color:#253653;overflow-wrap:anywhere}
+.progress-wrap{margin:13px 20px 18px;padding:17px;background:linear-gradient(145deg,#f8faff,#f2f6ff);border:1px solid #e5ebf6;border-radius:15px}.progress-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;color:#52617a}.progress-label{font-size:11px;font-weight:800;letter-spacing:.65px;text-transform:uppercase}.progress-count{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #dce5f5;border-radius:20px;background:#fff;color:#243b63;font-size:11px;font-weight:800;white-space:nowrap}.progress-count strong{font-size:12px}.progress-meter{display:flex;align-items:center;gap:10px}.track{height:10px;flex:1;background:#e2e9f4;border-radius:20px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#26ae82,#16865b);border-radius:20px;transition:width .3s ease}.progress-percent{min-width:38px;color:#16865b;font-size:12px;font-weight:800;text-align:right}.next-stage{display:flex;align-items:center;gap:10px;margin-top:13px;padding:10px 12px;border:1px solid #e5ebf6;border-radius:11px;background:#fff}.next-stage-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:#eaf1ff;color:#2457d6;font-size:14px;font-weight:800}.next-stage-label{display:block;margin-bottom:3px;color:#8290a5;font-size:9px;font-weight:800;letter-spacing:.65px;text-transform:uppercase}.next-stage-name{color:#243653;font-size:12px;font-weight:750}.completion-summary{display:grid;gap:10px;margin-top:10px;padding:15px;border:2px solid #a9ddc7;border-radius:12px;background:linear-gradient(145deg,#effbf5,#e5f7ee);box-shadow:0 4px 12px #16865b18}.completion-summary div{overflow-wrap:anywhere;color:#243653;font-size:13px;font-weight:750;line-height:1.5}.completion-summary strong{color:#11754d;font-weight:900}.steps{display:flex;gap:5px;margin-top:14px}.step{height:5px;flex:1;background:#dfe6f1;border-radius:10px}.step.done{background:#20a675}.step.current{background:#2457d6;box-shadow:0 0 0 2px #dce6ff}.stage-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.stage-chip{padding:5px 7px;border:1px solid #e5eaf2;border-radius:7px;background:#fff;color:#78869a;font-size:9px;font-weight:650;line-height:1.2}.stage-chip.done{border-color:#d5eee4;background:#eef9f4;color:#16865b}.stage-chip.current{border-color:#cddaff;background:#edf2ff;color:#2457d6;font-weight:800}
+@media(max-width:520px){.progress-wrap{padding:13px}.progress-title{margin-bottom:10px}.steps{gap:3px}.stage-chip{font-size:9px}}
+@media(max-width:520px){.client-head{padding:17px 15px}.details{padding:13px 15px 3px;gap:8px}.detail{padding:10px}.progress-wrap{margin:11px 15px 15px}.tag{font-size:9px;padding:6px 8px}.avatar{width:52px;height:52px;border-radius:16px}}
+.admin-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:20px}.panel h3{margin:0 0 16px;font-size:17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:12px;font-weight:700;color:#536178;margin-bottom:6px}.field.full{grid-column:1/-1}
+.preview{width:64px;height:64px;border-radius:50%;background:#edf1f7;display:grid;place-items:center;overflow:hidden;margin-top:9px}.preview img{width:100%;height:100%;object-fit:cover}
+.client-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.client-row:last-child{border:0}.client-row .avatar{width:40px;height:40px}.client-row .grow{flex:1;min-width:0}.client-row strong{font-size:13px}.client-row small{display:block;color:var(--muted);margin-top:3px}
+.stage-editor{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stage-editor input{font-size:13px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.notice{background:#fff8e8;border:1px solid #f2dfb7;color:#805515;padding:12px;border-radius:9px;font-size:12px;line-height:1.5;margin-top:15px}
+.empty{background:#fff;border:1px dashed #cbd4e2;padding:35px;text-align:center;border-radius:12px;color:var(--muted)}
+@media(max-width:850px){.cards,.admin-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){main{padding:0 13px}.details,.form-grid,.stage-editor{grid-template-columns:1fr}.stats{gap:9px}.stat{min-height:126px;padding:14px}.stat strong{font-size:24px}.stat-icon{width:32px;height:32px;border-radius:10px;font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Withdrawal Management</h1><p>Client transaction workflow dashboard</p></div>
+ <nav><button id="dashboardTab" class="primary" onclick="showPage('dashboard')">Dashboard</button><button id="adminTab" class="dark" onclick="showPage('admin')">Admin Control</button></nav>
+</header>
+<main>
+<section id="dashboardPage">
+ <div class="toolbar"><h2>Client Withdrawals</h2><input id="search" placeholder="Search name, username or country…" oninput="renderDashboard()"></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Total clients<br>Oct – Dec 2026</span><span class="stat-icon" aria-hidden="true">♙</span></div><strong id="totalCount">437</strong></div>
+  <div class="stat"><div class="stat-top"><span>In progress</span><span class="stat-icon" aria-hidden="true">◷</span></div><strong id="progressCount">23</strong></div>
+  <div class="stat"><div class="stat-top"><span>Completed withdrawal<br>/ transferred</span><span class="stat-icon" aria-hidden="true">✓</span></div><strong id="completeCount">414</strong></div>
+  <div class="stat"><div class="stat-top"><span>Client Withdrawals Workflow stages</span><span class="stat-icon" aria-hidden="true">▤</span></div><strong id="stageCount">3286</strong></div>
+ </div>
+ <div id="clientCards" class="cards"></div>
+</section>
+<section id="adminPage" class="hidden">
+ <div class="toolbar"><h2>Admin Control Panel</h2><div><button onclick="exportData()">Export backup</button> <button class="danger" onclick="clearClients()">Delete all clients</button></div></div>
+ <div class="admin-layout">
+  <div class="panel">
+   <h3 id="formTitle">Add a client</h3>
+   <form id="clientForm" onsubmit="saveClient(event)">
+    <input type="hidden" id="editIndex" value="-1">
+    <div class="form-grid">
+     <div class="field"><label>Full name</label><input id="fullName" required></div>
+     <div class="field"><label>Username</label><input id="username" required></div>
+     <div class="field"><label>Country</label><input id="country" required></div>
+     <div class="field"><label>Country flag (emoji)</label><input id="flag" placeholder="🇳🇬"></div>
+     <div class="field"><label>Gender</label><select id="gender"><option value="male">Male</option><option value="female">Female</option></select></div>
+     <div class="field"><label>Profile status</label><select id="profileStatus"><option>In progress</option><option>On hold</option><option>Needs review</option><option>Payment required</option><option>Completed</option></select></div>
+     <div class="field"><label>Transfer status</label><select id="transferStatus"><option>Pending confirmation</option><option>Successful</option></select></div>
+     <div class="field"><label>Approval requested date/time</label><input id="dateTime" type="datetime-local" required></div>
+     <div class="field full"><label>Wallet address</label><input id="wallet" required></div>
+     <div class="field"><label>Amount requested</label><input id="amountRequested" type="text" placeholder="Enter amount"></div>
+      <div class="field"><label>Transaction reference</label><input id="reference"></div>
+     <div class="field"><label>Completed workflow stages (0–11)</label><input id="progress" type="number" min="0" max="11" value="0"></div>
+     <div class="field full"><label>Client profile image — admin upload only</label><input id="profileImage" type="file" accept="image/*" onchange="previewAdminImage(event)"><div class="preview" id="imagePreview">No image</div><p class="muted">Only this admin form can upload or change the profile image. The dashboard displays the saved image without upload controls.</p></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:17px"><button class="primary" type="submit">Save client</button><button type="button" onclick="resetForm()">Clear form</button></div>
+   </form>
+  </div>
+  <div class="panel">
+   <h3>Manage client profiles</h3><div id="adminClientList"></div>
+  </div>
+  <div class="panel" style="grid-column:1/-1">
+   <h3>Edit workflow stage names</h3><p class="muted">The dashboard uses these 11 stages in the displayed order.</p>
+   <div class="stage-editor" id="stageEditor"></div>
+   <div style="display:flex;gap:8px;margin-top:14px"><button class="primary" onclick="saveStages()">Save stage names</button><button onclick="resetStages()">Restore defaults</button></div>
+  </div>
+ </div>
+ <div class="notice"><strong>Prototype security note:</strong> This demonstration saves data in this browser's local storage and does not include real admin authentication or a secure database. Before using with real client or wallet information, connect it to a protected server with admin sign-in, access controls, audit logs and secure image storage. Workflow progress is for tracking only; it must not automatically authorize or execute a withdrawal. Set transfer status only after independently confirming the transfer.</div>
+</section>
+</main>
+<script>
+const defaultStages=['Confirmation','Validation','Clearance','TAX-Verification','Release','Settlement','Processing','Analyzing','Investigating','Final Processing','Authorization'];
+const sampleNames=['Aiden Brooks','Mason Carter','Ethan Parker','Liam Bennett','Noah Mitchell','Lucas Turner','Oliver Hayes','James Cooper','Elijah Reed','Benjamin Foster','Henry Morgan','Alexander Price','Amelia Scott','Olivia Ward','Sophia Brooks','Isabella Gray','Mia James','Charlotte Bell','Ava Collins','Harper Lewis','Evelyn Young','Abigail King','Ella Wright'];
+const sampleCountries=[['Nigeria','🇳🇬'],['United States','🇺🇸'],['United Kingdom','🇬🇧'],['Canada','🇨🇦'],['Australia','🇦🇺']];
+let stages=JSON.parse(localStorage.getItem('withdrawal_stages')||'null')||[...defaultStages];
+if(stages[3]==='Verification'){stages[3]='TAX-Verification';localStorage.setItem('withdrawal_stages',JSON.stringify(stages));}
+let clients=JSON.parse(localStorage.getItem('withdrawal_clients')||'null');
+if(!clients){clients=sampleNames.map((n,i)=>[n,'@'+n.toLowerCase().replaceAll(' ',''),sampleCountries[i%sampleCountries.length][0],sampleCountries[i%sampleCountries.length][1],`2026-12-0${(i%4)+1}T${String(9+i%10).padStart(2,'0')}:30`,'Sample wallet address '+String(i+1).padStart(2,'0'),i%8,i%2?'female':'male','',`WD-${2026000+i+1}`]);persist();}
+let pendingImage='';
+function persist(){localStorage.setItem('withdrawal_clients',JSON.stringify(clients));localStorage.setItem('withdrawal_stages',JSON.stringify(stages));}
+function showPage(page){document.getElementById('dashboardPage').classList.toggle('hidden',page!=='dashboard');document.getElementById('adminPage').classList.toggle('hidden',page!=='admin');document.getElementById('dashboardTab').className=page==='dashboard'?'primary':'dark';document.getElementById('adminTab').className=page==='admin'?'primary':'dark';if(page==='admin')renderAdmin();else renderDashboard();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function initials(name){return String(name||'?').split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();}
+function formatUsername(value){return 'ID: '+String(value??'').replace(/^@/,'');}
+function avatar(c){return c[8]?`<div class="avatar"><img src="${c[8]}" alt="Admin-uploaded profile image"></div>`:`<div class="avatar">👤</div>`;}
+function renderDashboard(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const shown=clients.map((c,i)=>({c,i})).filter(({c})=>[c[0],c[1],c[2]].join(' ').toLowerCase().includes(q));
+ document.getElementById('totalCount').textContent=437;
+ document.getElementById('progressCount').textContent=clients.filter(c=>(+c[6]||0)<stages.length).length;
+ document.getElementById('completeCount').textContent=414;
+ document.getElementById('stageCount').textContent=3286;
+ document.getElementById('clientCards').innerHTML=shown.length?shown.map(({c,i})=>{
+ const p=Math.min(+c[6]||0,stages.length),done=p>=stages.length;
+ const status=c[11]|| (done?'Completed':'In progress');
+ const statusClass={'In progress':'status-progress','On hold':'status-hold','Needs review':'status-review','Payment required':'status-payment','Completed':'status-complete'}[status]||'status-progress';
+ return `<article class="client"><div class="client-head">${avatar(c)}<div style="min-width:0;flex:1"><div class="name">${esc(c[0])}</div><div class="username">${esc(formatUsername(c[1]))}</div><div class="submitted-line">Withdrawal submitted: <strong>${esc((c[4]||'').replace('T',' '))}</strong></div><div class="reference-line">Reference: <strong>${esc(c[9]||'—')}</strong></div></div><span class="tag ${statusClass}">${esc(status)}</span><div class="country-column">${esc(c[3]||'🌐')}<span>${esc(c[2])}</span></div></div>
+ <div class="details"><div class="detail"><label>Amount requested</label><div>${c[10]!==undefined&&c[10]!==''?esc(c[10]):'—'}</div></div><div class="detail"><label>Wallet address</label><div>${esc(c[5])}</div></div></div>
+ <div class="progress-wrap"><div class="progress-title"><span class="progress-label">WITHDRAWAL REQUEST PROGRESS</span><span class="progress-count"><strong>${p}</strong> / ${stages.length} stages</span></div><div class="progress-meter"><div class="track"><div class="fill" style="width:${p/stages.length*100}%"></div></div><span class="progress-percent">${Math.round(p/stages.length*100)}%</span></div><div class="next-stage"><span class="next-stage-icon">${done?'✓':'→'}</span><div><span class="next-stage-label">${done?'Workflow status':'Next stage'}</span><span class="next-stage-name">${esc(done?'All stages completed':stages[p])}</span></div></div>${done?`<div class="completion-summary"><div><strong>Amount:</strong> ${c[10]!==undefined&&c[10]!==''?esc(c[10]):'—'}</div><div><strong>Wallet address:</strong> ${esc(c[5]||'—')}</div><div><strong>Transfer status:</strong> ${esc(c[12]||'Pending confirmation')}</div></div>`:''}<div class="steps">${stages.map((s,j)=>`<span class="step ${j<p?'done':j===p&&!done?'current':''}" title="${esc(s)}"></span>`).join('')}</div><div class="stage-names">${stages.map((s,j)=>`<span class="stage-chip ${j<p?'done':j===p&&!done?'current':''}">${j+1}. ${esc(s)}${j<p?' ✓':''}</span>`).join('')}</div></div></article>`;
+ }).join(''):'<div class="empty">No matching client profiles found.</div>';
+}
+function renderAdmin(){
+ document.getElementById('adminClientList').innerHTML=clients.length?clients.map((c,i)=>`<div class="client-row">${avatar(c)}<div class="grow"><strong>${esc(c[0])}</strong><small>${esc(formatUsername(c[1]))} · ${esc(c[2])}</small></div><button class="small" onclick="editClient(${i})">Edit</button><button class="small danger" onclick="deleteClient(${i})">Delete</button></div>`).join(''):'<p class="muted">No client records.</p>';
+ document.getElementById('stageEditor').innerHTML=stages.map((s,i)=>`<div class="field"><label>Stage ${i+1}</label><input data-stage="${i}" value="${esc(s)}"></div>`).join('');
+}
+function previewAdminImage(e){const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Please choose an image file.');return;}const r=new FileReader();r.onload=()=>{pendingImage=r.result;document.getElementById('imagePreview').innerHTML=`<img src="${pendingImage}" alt="Image preview">`;};r.readAsDataURL(f);}
+function resetForm(){document.getElementById('clientForm').reset();document.getElementById('editIndex').value='-1';document.getElementById('formTitle').textContent='Add a client';document.getElementById('imagePreview').textContent='No image';pendingImage='';}
+function saveClient(e){
+ e.preventDefault();const idx=+document.getElementById('editIndex').value,old=idx>=0?clients[idx]:[];
+ const c=[document.getElementById('fullName').value.trim(),document.getElementById('username').value.trim(),document.getElementById('country').value.trim(),document.getElementById('flag').value.trim(),document.getElementById('dateTime').value,document.getElementById('wallet').value.trim(),Math.max(0,Math.min(stages.length,+document.getElementById('progress').value||0)),document.getElementById('gender').value,pendingImage||old[8]||'',document.getElementById('reference').value.trim(),document.getElementById('amountRequested').value.trim(),document.getElementById('profileStatus').value,document.getElementById('transferStatus').value];
+ if(idx>=0)clients[idx]=c;else clients.push(c);persist();resetForm();renderAdmin();renderDashboard();
+}
+function editClient(i){const c=clients[i];document.getElementById('editIndex').value=i;document.getElementById('formTitle').textContent='Edit client profile';['fullName','username','country','flag','dateTime','wallet'].forEach((id,j)=>document.getElementById(id).value=c[j]||'');document.getElementById('gender').value=c[7]||'male';document.getElementById('profileStatus').value=c[11]||( (+c[6]||0)>=stages.length?'Completed':'In progress');document.getElementById('transferStatus').value=c[12]||'Pending confirmation';document.getElementById('progress').value=c[6]||0;document.getElementById('reference').value=c[9]||'';document.getElementById('amountRequested').value=c[10]||'';pendingImage='';document.getElementById('imagePreview').innerHTML=c[8]?`<img src="${c[8]}" alt="Current profile image">`:'No image';document.getElementById('profileImage').value='';window.scrollTo({top:0,behavior:'smooth'});}
+function deleteClient(i){if(confirm('Delete this client profile?')){clients.splice(i,1);persist();renderAdmin();renderDashboard();}}
+function saveStages(){const inputs=[...document.querySelectorAll('[data-stage]')];const updated=inputs.map(x=>x.value.trim());if(updated.some(x=>!x)){alert('Stage names cannot be empty.');return;}stages=updated;clients.forEach(c=>c[6]=Math.min(+c[6]||0,stages.length));persist();renderAdmin();renderDashboard();}
+function resetStages(){if(confirm('Restore the original 11 workflow stage names?')){stages=[...defaultStages];persist();renderAdmin();renderDashboard();}}
+function exportData(){const blob=new Blob([JSON.stringify({clients,stages},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='withdrawal-dashboard-backup.json';a.click();URL.revokeObjectURL(a.href);}
+function clearClients(){if(confirm('Delete every client profile from this browser?')){clients=[];persist();renderAdmin();renderDashboard();}}
+renderDashboard();
+</script>
+</body>
+</html>
